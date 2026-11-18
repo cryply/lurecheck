@@ -1,0 +1,17 @@
+[package]
+name = "lurecheck"
+version = "0.1.0"
+edition = "2024"
+description = "Check a company domain or a take-home repository for signs of a recruiting lure"
+license = "MIT"
+repository = "https://github.com/cryply/lurecheck"
+
+[dependencies]
+anyhow = "1.0.104"
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock", "serde"] }
+clap = { version = "4.6.7", features = ["derive"] }
+regex = "1.13.1"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls", "query"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+walkdir = "2.5.0"
