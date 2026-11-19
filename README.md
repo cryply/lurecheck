@@ -38,6 +38,10 @@ Exit code: 0 clean, 1 suspicious, 2 danger, 3 error.
 | no-mail | medium | the company domain has no MX records |
 | virustotal | high / medium | engines flag the domain as malicious / suspicious |
 
+Some registries publish no RDAP data. For `.de` (DENIC) the registration
+date is not available, so lurecheck reports it as skipped and falls back to
+the first Wayback snapshot as the age signal.
+
 ## Repository rules
 
 | Rule | Severity | What it catches |

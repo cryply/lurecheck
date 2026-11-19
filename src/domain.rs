@@ -9,6 +9,10 @@ use serde::{Deserialize, Serialize};
 pub struct DomainFacts {
     /// Registration date from RDAP.
     pub registered: Option<NaiveDate>,
+    /// The registry has no public RDAP service (e.g. .de), so no
+    /// registration date can exist. Not an error.
+    #[serde(default)]
+    pub rdap_unavailable: bool,
     /// First capture in the Wayback Machine; `None` with `archive_checked`
     /// means the site was never archived.
     pub first_archived: Option<NaiveDate>,
@@ -130,6 +134,7 @@ mod tests {
     fn old_domain_is_clean() {
         let f = DomainFacts {
             registered: Some(d("2009-03-01")),
+            rdap_unavailable: false,
             first_archived: Some(d("2010-01-01")),
             archive_checked: true,
             has_mx: Some(true),

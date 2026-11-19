@@ -59,6 +59,9 @@ struct Report {
     files_scanned: Option<usize>,
     /// Lookups that failed; the verdict is built from the rest.
     errors: Vec<String>,
+    /// Lookups that cannot work for this target, e.g. no RDAP for .de.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    notes: Vec<String>,
     /// Day of the cached lookup, when the result came from the cache.
     #[serde(skip_serializing_if = "Option::is_none")]
     cached: Option<NaiveDate>,
@@ -115,19 +118,33 @@ fn date10(s: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok()
 }
 
-fn rdap_registered(c: &Client, d: &str) -> Result<Option<NaiveDate>> {
-    let v: Value = c
-        .get(format!("https://rdap.org/domain/{d}"))
-        .send()?
-        .error_for_status()?
-        .json()?;
-    Ok(v["events"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .find(|e| e["eventAction"] == "registration")
-        .and_then(|e| e["eventDate"].as_str())
-        .and_then(date10))
+enum Rdap {
+    Registered(Option<NaiveDate>),
+    /// rdap.org answers 404 when the registry runs no public RDAP service,
+    /// as DENIC does for .de.
+    NoService,
+}
+
+fn rdap_registered(c: &Client, d: &str) -> Result<Rdap> {
+    let r = c.get(format!("https://rdap.org/domain/{d}")).send()?;
+    if r.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(Rdap::NoService);
+    }
+    let v: Value = r.error_for_status()?.json()?;
+    Ok(Rdap::Registered(
+        v["events"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|e| e["eventAction"] == "registration")
+            .and_then(|e| e["eventDate"].as_str())
+            .and_then(date10),
+    ))
+}
+
+fn rdap_note(d: &str) -> String {
+    let tld = d.rsplit('.').next().unwrap_or(d);
+    format!("rdap: registration date not available for .{tld} (no public RDAP)")
 }
 
 fn wayback_first(c: &Client, d: &str) -> Result<Option<NaiveDate>> {
@@ -184,11 +201,17 @@ fn check_domain(target: &str, fresh: bool) -> Result<Report> {
     let mut cache: Cache<domain::DomainFacts> = Cache::open("domains.json");
     if !fresh && let Some((f, when)) = cache.get(&d, DOMAIN_TTL_DAYS, today) {
         let findings = domain::evaluate(&d, &f, today);
+        let notes = if f.rdap_unavailable {
+            vec![rdap_note(&d)]
+        } else {
+            vec![]
+        };
         return Ok(Report {
             kind: "domain",
             target: d,
             verdict: verdict(&findings),
             findings,
+            notes,
             facts: Some(f),
             files_scanned: None,
             errors: vec![],
@@ -198,8 +221,13 @@ fn check_domain(target: &str, fresh: bool) -> Result<Report> {
     let c = client();
     let mut f = domain::DomainFacts::default();
     let mut errors = Vec::new();
+    let mut notes = Vec::new();
     match rdap_registered(&c, &d) {
-        Ok(x) => f.registered = x,
+        Ok(Rdap::Registered(x)) => f.registered = x,
+        Ok(Rdap::NoService) => {
+            f.rdap_unavailable = true;
+            notes.push(rdap_note(&d));
+        }
         Err(e) => errors.push(format!("rdap: {e}")),
     }
     match wayback_first(&c, &d) {
@@ -222,6 +250,15 @@ fn check_domain(target: &str, fresh: bool) -> Result<Report> {
             Err(e) => errors.push(format!("virustotal: {e}")),
         }
     }
+    // Nothing answered at all, e.g. offline: a CLEAN verdict would be a lie.
+    let nothing_checked = f.registered.is_none()
+        && !f.rdap_unavailable
+        && !f.archive_checked
+        && f.has_mx.is_none()
+        && f.vt_malicious.is_none();
+    if nothing_checked {
+        bail!("nothing could be checked for {d}: {}", errors.join("; "));
+    }
     if errors.is_empty() {
         cache.put(&d, f.clone(), today);
     }
@@ -234,6 +271,7 @@ fn check_domain(target: &str, fresh: bool) -> Result<Report> {
         facts: Some(f),
         files_scanned: None,
         errors,
+        notes,
         cached: None,
     })
 }
@@ -335,6 +373,7 @@ fn check_repo(target: &str, fresh: bool) -> Result<Report> {
                 facts: None,
                 files_scanned: Some(s.files_scanned),
                 errors: vec![],
+                notes: vec![],
                 cached: Some(when),
             });
         }
@@ -388,6 +427,7 @@ fn check_repo(target: &str, fresh: bool) -> Result<Report> {
         facts: None,
         files_scanned: Some(scanned),
         errors,
+        notes: vec![],
         cached: None,
     })
 }
@@ -429,6 +469,9 @@ fn print_text(r: &Report) {
             .line
             .map_or(f.location.clone(), |l| format!("{}:{l}", f.location));
         println!("  [{sev}] {:<20} {at}\n         {}", f.rule, f.detail);
+    }
+    for n in &r.notes {
+        println!("  (note) {n}");
     }
     for e in &r.errors {
         println!("  (skipped) {e}");
