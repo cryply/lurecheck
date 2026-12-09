@@ -90,6 +90,8 @@ Failed lookups are not cached.
   and on GitHub repository pages.
 - A shared database of reports, so the second person to meet a lure is warned.
 
+Details and the next tasks are in [BACKLOG.md](BACKLOG.md).
+
 ## License
 
 MIT
