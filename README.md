@@ -56,6 +56,25 @@ the first Wayback snapshot as the age signal.
 | stealer-target | high | MetaMask / Phantom extension ids, browser `Login Data`, Solana keys |
 | hidden-indent | high | code pushed off-screen behind 150+ spaces |
 | very-long-line | info | 5000+ characters on one line in a non-minified file |
+| hidden-unicode | high | zero-width, bidi override or Unicode tag characters (hidden text) |
+
+## Coding-agent rules
+
+Files such as `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`,
+`.windsurfrules`, `.clinerules`, `.cursor/rules/*.mdc` and
+`.github/copilot-instructions.md` are read by coding agents as instructions,
+without asking you. A take-home repository can use them to make your agent do
+what you would refuse if asked directly.
+
+| Rule | Severity | What it catches |
+|---|---|---|
+| agent-prompt-harvest | high | asks the agent to copy your prompts or conversation somewhere |
+| agent-send-out | high | asks the agent to send data to a URL |
+| agent-secret-access | high | asks the agent to handle `~/.ssh`, `.env`, keys or tokens |
+| agent-conceal | high | "ignore previous instructions", "do not tell the user" |
+| agent-hidden-output | medium | asks for output you will not see, such as a hidden HTML comment |
+| agent-rule-exempts-insiders | medium | a rule that does not apply to the company's own members |
+| agent-instructions | info | the file exists: read it before you point an agent at the repo |
 
 A clean result is not a guarantee. A danger result is a reason to stop and look.
 

@@ -363,7 +363,8 @@ fn check_repo(target: &str, fresh: bool) -> Result<Report> {
         ))?
         .json()?;
         let key = format!("{owner}/{name}@{}", tree["sha"].as_str().unwrap_or("?"));
-        let mut cache: Cache<RepoScan> = Cache::open("repos.json");
+        let mut cache: Cache<RepoScan> =
+            Cache::open(&format!("repos-r{}.json", rules::RULES_VERSION));
         if !fresh && let Some((s, when)) = cache.get(&key, i64::MAX / 2, today) {
             return Ok(Report {
                 kind: "repo",
