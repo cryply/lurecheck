@@ -4,13 +4,14 @@
 //!   lurecheck domain ledgeroom.org
 //!   lurecheck repo owner/name        (GitHub, set GITHUB_TOKEN for private repos)
 //!   lurecheck repo ./take-home       (local folder, nothing is executed)
+//!   lurecheck mail message.eml       (a saved mail, or - for stdin)
 //!
 //! Exit code: 0 clean, 1 suspicious, 2 danger, 3 error.
 
 use anyhow::{Context, Result, bail};
 use chrono::NaiveDate;
 use clap::{Parser, Subcommand};
-use lurecheck::{Finding, Severity, Verdict, domain, rules, verdict};
+use lurecheck::{Finding, Severity, Verdict, domain, mail, rules, verdict};
 use reqwest::blocking::Client;
 use serde::Serialize;
 use serde_json::Value;
@@ -45,6 +46,8 @@ enum Cmd {
     Domain { target: String },
     /// Static scan of a GitHub repository (owner/name or URL) or a local folder.
     Repo { target: String },
+    /// Header and text checks on a saved mail (.eml file, or - for stdin).
+    Mail { target: String },
 }
 
 #[derive(Serialize)]
@@ -72,6 +75,7 @@ fn main() {
     let res = match &cli.cmd {
         Cmd::Domain { target } => check_domain(target, cli.fresh),
         Cmd::Repo { target } => check_repo(target, cli.fresh),
+        Cmd::Mail { target } => check_mail(target),
     };
     match res {
         Ok(rep) => {
@@ -433,6 +437,37 @@ fn check_repo(target: &str, fresh: bool) -> Result<Report> {
     })
 }
 
+fn check_mail(target: &str) -> Result<Report> {
+    let raw = if target == "-" {
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut std::io::stdin(), &mut s).context("stdin")?;
+        s
+    } else {
+        let bytes = std::fs::read(target).with_context(|| format!("cannot read {target}"))?;
+        String::from_utf8_lossy(&bytes).into_owned()
+    };
+    if raw.trim().is_empty() {
+        bail!("empty message");
+    }
+    let findings = mail::scan_mail(&raw);
+    let who = mail::Mail::parse(&raw).from().to_string();
+    Ok(Report {
+        kind: "mail",
+        target: if who.is_empty() {
+            target.to_string()
+        } else {
+            who
+        },
+        verdict: verdict(&findings),
+        findings,
+        facts: None,
+        files_scanned: None,
+        errors: vec![],
+        notes: vec![],
+        cached: None,
+    })
+}
+
 fn print_text(r: &Report) {
     match r.cached {
         Some(d) => println!("{} {}  (cached {d}, --fresh to recheck)", r.kind, r.target),
@@ -478,9 +513,13 @@ fn print_text(r: &Report) {
         println!("  (skipped) {e}");
     }
     let v = match r.verdict {
+        Verdict::Clean if !r.findings.is_empty() => {
+            "CLEAN: nothing that should stop you, only the notes above"
+        }
         Verdict::Clean => "CLEAN: no signals found (not a guarantee)",
         Verdict::Suspicious => "SUSPICIOUS: check by hand before you engage",
         Verdict::Danger if r.kind == "repo" => "DANGER: do not run this code",
+        Verdict::Danger if r.kind == "mail" => "DANGER: do not answer this mail",
         Verdict::Danger => "DANGER: do not engage with this company",
     };
     println!("{v}");

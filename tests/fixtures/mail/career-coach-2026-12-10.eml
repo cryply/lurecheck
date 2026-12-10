@@ -1,0 +1,41 @@
+Delivered-To: candidate+hn@example.com
+Received: by 2002:a05:7022:b189:20b0:1b5:ff5b:489f with SMTP id n9-n2csp2480751dlg;
+        Thu, 10 Dec 2026 07:57:19 -0800 (PST)
+ARC-Authentication-Results: i=1; mx.google.com;
+       spf=pass (google.com: domain of sender12345@gmail.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=sender12345@gmail.com
+Return-Path: <sender12345@gmail.com>
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+        by mx.google.com with SMTPS id a640c23a62f3a-c5597c04cf8sor163459366b.13.2026.12.10.07.57.18
+        for <candidate+hn@example.com>
+        (Google Transport Security);
+        Thu, 10 Dec 2026 07:57:19 -0800 (PST)
+Received-SPF: pass (google.com: domain of sender12345@gmail.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;
+Authentication-Results: mx.google.com;
+       spf=pass (google.com: domain of sender12345@gmail.com designates 209.85.220.41 as permitted sender) smtp.mailfrom=sender12345@gmail.com
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796918238; x=1797523038;
+        h=content-type:to:subject:message-id:date:from:mime-version
+MIME-Version: 1.0
+From: Career Coach <recruiter@careergrowthcatalyst.cv>
+Date: Thu, 10 Dec 2026 16:57:06 +0100
+Message-ID: <CADy1example2message3id4@mail.gmail.com>
+Subject: =?UTF-8?Q?RE=3A_Alex_=E2=80=94_remote_systems_work_in_Rust?=
+To: candidate+hn@example.com
+Content-Type: text/plain; charset="UTF-8"
+
+Hi Alex,
+
+I noticed you are a systems and backend engineer with 20+ years of
+experience, including large distributed systems in Rust, and that you
+are looking for remote work in employment or contract. It may be
+worthwhile to examine which senior systems roles could suit your
+background.
+
+I am a Career Strategy Specialist. I would be happy to offer a
+complimentary review of your CV alongside an initial observation on
+the senior systems engineering market worth exploring.
+
+Would you be open to sharing your current CV for an initial review?
+
+Best regards,
+Career Strategy Specialist

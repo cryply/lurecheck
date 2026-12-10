@@ -1,0 +1,34 @@
+Delivered-To: candidate+hn@example.com
+Received: by 2002:a05:7022:b189:20b0:1b5:ff5b:489f with SMTP id n9-n2csp2537796dlg;
+        Thu, 10 Dec 2026 08:32:35 -0800 (PST)
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@jobmatch.example header.s=esp1;
+       spf=pass (google.com: domain of bounces-1-2@gw.esp.example designates 203.0.113.23 as permitted sender) smtp.mailfrom=bounces-1-2@gw.esp.example;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=jobmatch.example
+Return-Path: <bounces-1-2@gw.esp.example>
+Received: from gw.esp.example (gw.esp.example. [203.0.113.23])
+        by mx.google.com with ESMTPS id ffacd0b85a97d-4e0291f1bd7si11258416f8f.291.2026.12.10.08.32.35
+        for <candidate+hn@example.com>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Thu, 10 Dec 2026 08:32:35 -0800 (PST)
+Received-SPF: pass (google.com: domain of bounces-1-2@gw.esp.example designates 203.0.113.23 as permitted sender) client-ip=203.0.113.23;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@jobmatch.example header.s=esp1;
+       spf=pass (google.com: domain of bounces-1-2@gw.esp.example designates 203.0.113.23 as permitted sender) smtp.mailfrom=bounces-1-2@gw.esp.example;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=jobmatch.example
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=jobmatch.example;
+ q=dns/txt; s=esp1; bh=xswA4X8eWmC1umR5AR07Eu+4DEDUckld2Zspc8cz4II=;
+ h=from:reply-to:subject:date:to:mime-version:content-type
+Feedback-ID: 203.0.113.23:12332844_-1:12332844:ExampleESP
+From: "Jobmatch" <noreply@jobmatch.example>
+To: <candidate+hn@example.com>
+Date: Thu, 10 Dec 2026 16:32:34 GMT
+Subject: Matching your Rust backend profile to live roles
+Reply-To: <reply-0001@apply.jobmatch.example>
+Message-Id: <179692035350.909835.1@jobmatch.example>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+List-Unsubscribe: <https://jobmatch.example/outreach/unsubscribe?e=REDACTED&t=REDACTED>
+Content-Type: text/html; charset="utf-8"
+Mime-Version: 1.0
+
+<html><head></head><body><img style="display:none" src="https://tracking.esp.example/tr/op/REDACTED" />Hi Alex,<br/><br/>You shared a strong background in Rust, Tokio, and distributed systems, and noted that you are open to remote work. Jobmatch can help by reading live job openings directly from companies&#39; own career pages, including international and remote roles. It matches your resume to those positions and can fill in the company&#39;s application form for you, only with your explicit okay. Every new account gets 5 free applications once, so you can try this without a card.<br/><br/>If you want to try it: https://jobmatch.example/go/REDACTED<br/><br/>-- <br/>Jobmatch team, https://jobmatch.example<br/>Why you got this: you shared this address in a public post about looking for work. This is the only email we will send unless you reply. To get no emails from us at all: https://jobmatch.example/outreach/unsubscribe?e=REDACTED&amp;t=REDACTED<br/><br/></body></html>

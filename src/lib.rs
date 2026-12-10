@@ -9,6 +9,7 @@
 //! extension.
 
 pub mod domain;
+pub mod mail;
 pub mod rules;
 
 use serde::{Deserialize, Serialize};
